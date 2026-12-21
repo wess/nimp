@@ -1,4 +1,3 @@
-// Remove Nimp's extensions before handing standard options to the npm parser.
 export function options(argv) {
   const args = []
   const filters = []
@@ -43,11 +42,7 @@ export function options(argv) {
     }
   }
 
-  if (args[0] === 'dlx') {
-    const program = args.slice(args[1] === '--' ? 2 : 1)
-    if (!program.length) throw new Error('Usage: nimp dlx <package> [args]')
-    args.splice(0, args.length, 'exec', '--yes', '--', ...program)
-  }
+  if (args[0] === 'dlx' && args[1] !== '--') args.splice(1, 0, '--')
 
   return { args, filters, recursive, immutable, isolated }
 }

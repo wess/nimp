@@ -5,7 +5,7 @@ import { constants } from 'node:fs'
 import { cp, mkdtemp, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const args = process.argv.slice(2)
@@ -37,7 +37,7 @@ async function stageEngine() {
   const scratch = await mkdtemp(join(tmpdir(), 'nimpengine'))
   try {
     const staged = join(scratch, 'npm')
-    await cp(resolve(installed, '..'), staged, { recursive: true, mode: constants.COPYFILE_FICLONE })
+    await cp(dirname(installed), staged, { recursive: true, mode: constants.COPYFILE_FICLONE })
     process.env.NIMP_ENGINE_PACKAGE = join(staged, 'package.json')
     return scratch
   } catch (error) {
@@ -50,20 +50,19 @@ let staged
 let signal
 try {
   staged = await stageEngine()
-  const result = spawnSync(native, [process.execPath, entry, ...args], { stdio: 'inherit' })
+  const options = { stdio: 'inherit' }
+  let result = spawnSync(native, [process.execPath, entry, ...args], options)
   if (result.error?.code === 'ENOENT') {
     process.env.NIMP_ENGINE = 'node'
     if (staged) {
-      const fallback = spawnSync(process.execPath, [entry, ...args], { stdio: 'inherit' })
-      if (fallback.error) throw fallback.error
-      signal = fallback.signal
-      process.exitCode = fallback.status ?? 1
+      result = spawnSync(process.execPath, [entry, ...args], options)
     } else {
       await import('../src/node/entry.js')
+      result = null
     }
-  } else if (result.error) {
-    throw result.error
-  } else {
+  }
+  if (result) {
+    if (result.error) throw result.error
     signal = result.signal
     process.exitCode = result.status ?? 1
   }

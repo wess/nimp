@@ -53,14 +53,15 @@ function matching(graph, filter) {
   if (!pattern) throw new Error('A workspace selector is missing its name or path')
 
   const paths = pattern.startsWith('./')
+  const unscoped = !paths && !pattern.includes('/')
   const glob = /[*?\[\]{]/.test(pattern)
+  const matches = (candidate) => minimatch(candidate, pattern, { nonegate: true })
   const direct = [...graph].filter(([name, workspace]) => {
     const value = paths ? workspace.path : name
-    const matches = (candidate) => minimatch(candidate, pattern, { nonegate: true })
-    return matches(value) || (!paths && glob && !pattern.includes('/') && matches(value.split('/').at(-1)))
+    return matches(value) || (unscoped && glob && matches(name.split('/').at(-1)))
   }).map(([name]) => name)
 
-  if (!paths && !direct.length && !pattern.includes('/') && !glob) {
+  if (unscoped && !glob && !direct.length) {
     const shortNames = [...graph.keys()].filter((name) => name.endsWith('/' + pattern))
     if (shortNames.length === 1) direct.push(shortNames[0])
   }

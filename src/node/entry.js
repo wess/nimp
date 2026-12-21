@@ -50,8 +50,7 @@ async function main(argv) {
     throw new Error('Goose tasks require the native launcher. Run ./scripts/build with Goose and libgoose installed.')
   }
 
-  const opts = options(argv)
-  await runEngine(opts)
+  await runEngine(options(argv))
 }
 
 async function runEngine({ args, filters, recursive, immutable, isolated }) {
@@ -59,7 +58,6 @@ async function runEngine({ args, filters, recursive, immutable, isolated }) {
   const ExitHandler = engine('./lib/cli/exit-handler.js')
   const { deref } = engine('./lib/utils/cmd-list.js')
 
-  // Use the same filesystem handling and exit semantics as the pinned engine.
   engine('graceful-fs').gracefulify(engine('node:fs'))
   const compatibility = fileURLToPath(new URL('../../bin/compat/', import.meta.url))
   process.env.PATH = [compatibility, process.env.PATH].filter(Boolean).join(delimiter)
@@ -79,11 +77,11 @@ async function runEngine({ args, filters, recursive, immutable, isolated }) {
   } catch (error) {
     return exit.exit(error)
   }
+  if (!loaded.exec) return exit.exit()
+
   let command = loaded.command
   let operands = loaded.args
   try {
-    if (!loaded.exec) return exit.exit()
-
     if (command === 'help' && operands.length === 1 && deref(operands[0])) {
       npm.config.set('usage', true, 'cli')
       command = operands[0]
@@ -120,7 +118,6 @@ async function runEngine({ args, filters, recursive, immutable, isolated }) {
       const selected = await selectWorkspaces(npm.localPrefix, filters)
       npm.config.set('workspace', selected, 'cli')
     }
-
   } catch (error) {
     console.error(`nimp: ${error.message}`)
     process.exitCode = 1
