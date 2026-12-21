@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$NIMP_NODE" "$NIMP_NPM_CLI" "$@"

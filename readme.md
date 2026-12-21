@@ -44,6 +44,8 @@ Use your existing `package.json`, `package-lock.json`, `npm-shrinkwrap.json`,
 and `.npmrc`. Commands such as `install`, `ci`, `update`, `dedupe`, `audit`,
 `pack`, `publish`, `login`, and `exec` use the bundled npm command engine.
 Run `nimp help commands` for its command list and `nimp help <command>` for usage.
+For legacy package scripts, Nimp puts bundled `npm` and `npx` shims on the
+child process's PATH.
 
 | Feature | Command |
 | --- | --- |

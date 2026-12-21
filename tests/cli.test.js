@@ -46,7 +46,11 @@ test('scoped registry, dependency graph, lockfile, frozen installs, and offline 
     'bin.js': '#!/usr/bin/env node\nconsole.log("fixture binary", ...process.argv.slice(2))\n',
   })
 
-  const project = { name: 'fixture', version: '1.0.0', scripts: { check: 'nimp-fixture-bin --from-script' } }
+  const project = { name: 'fixture', version: '1.0.0', scripts: {
+    check: 'nimp-fixture-bin --from-script',
+    legacy: 'npm run check',
+    legacyexec: 'npx --offline -- nimp-fixture-bin --legacy',
+  } }
   await manifest(root, project)
   await writeFile(join(root, '.npmrc'), `registry=${fake.url}\n@nimp-fixture:registry=${fake.url}\n`)
   await run(root, env, 'add', '@nimp-fixture/app@^1', '--ignore-scripts')
@@ -57,6 +61,8 @@ test('scoped registry, dependency graph, lockfile, frozen installs, and offline 
   assert.equal(lock.packages['node_modules/nimp-peer'].peer, true)
   assert.match(await run(root, env, 'why', 'nimp-leaf'), /@nimp-fixture\/app/)
   assert.match(await run(root, env, 'run', 'check'), /fixture binary --from-script/)
+  assert.match(await run(root, env, 'run', 'legacy'), /fixture binary --from-script/)
+  assert.match(await run(root, env, 'run', 'legacyexec'), /fixture binary --legacy/)
   assert.match(await run(root, env, 'exec', '--offline', '--', 'nimp-fixture-bin', '--arg'), /fixture binary --arg/)
 
   await mkdir(join(root, 'node_modules/extra'))

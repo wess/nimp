@@ -1,3 +1,5 @@
+import { delimiter } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { engine, version } from './runtime.js'
 import { options } from './options.js'
 import { selectWorkspaces } from './workspaces.js'
@@ -59,6 +61,11 @@ async function runEngine({ args, filters, recursive, immutable, isolated }) {
 
   // Use the same filesystem handling and exit semantics as the pinned engine.
   engine('graceful-fs').gracefulify(engine('node:fs'))
+  const compatibility = fileURLToPath(new URL('../../bin/compat/', import.meta.url))
+  process.env.PATH = [compatibility, process.env.PATH].filter(Boolean).join(delimiter)
+  process.env.NIMP_NODE = process.execPath
+  process.env.NIMP_NPM_CLI = engine.resolve('./bin/npm-cli.js')
+  process.env.NIMP_NPX_CLI = engine.resolve('./bin/npx-cli.js')
   process.argv = [process.argv[0], process.argv[1], ...args]
   process.title = 'nimp'
   const npm = new Npm()
