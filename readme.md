@@ -6,6 +6,9 @@ runs npm's pinned command modules in-process, so package installs, lockfiles,
 registries, and lifecycle scripts use the same implementation as npm. Nimp
 also adds workspace selectors, frozen installs, and an isolated install mode.
 
+[Follow the Nimp tutorial](https://wess.io/goose/docs/library/nimp/) to build a
+Node workspace, use Nimp's Goose tasks, and add a command to the CLI.
+
 ## Run it
 
 Nimp requires Node.js 20.17 or later in the 20.x line, or Node.js 22.9 and newer.

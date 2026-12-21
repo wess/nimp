@@ -15,7 +15,7 @@ export async function sandbox(t) {
   await writeFile(join(tools, 'npm'), '#!/bin/sh\necho Nimp invoked an external npm >&2\nexit 97\n', { mode: 0o755 })
   await writeFile(join(tools, 'npm.cmd'), '@exit /b 97\r\n')
   const env = {
-    ...process.env,
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^npm_config_/i.test(key))),
     PATH: tools + delimiter + process.env.PATH,
     npm_config_audit: 'false',
     npm_config_fund: 'false',
