@@ -1,0 +1,3 @@
+tasks:
+  check: "node --test tests/cli.test.js"
+  pack: "node bin/nimp pack --ignore-scripts"

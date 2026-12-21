@@ -1,0 +1,39 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -ne 1 ]; then
+    printf '%s\n' 'Usage: scripts/fetchgoose <installation-prefix>' >&2
+    exit 2
+fi
+
+prefix=$1
+root=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
+version=$(awk '$1 == "goose" { print $2; exit }' "$root/.tool-versions")
+case "$(uname -s)" in
+    Linux) os=linux ;;
+    Darwin) os=darwin ;;
+    *) printf '%s\n' 'The Goose native launcher supports macOS and Linux.' >&2; exit 1 ;;
+esac
+case "$(uname -m)" in
+    x86_64|amd64) arch=amd64 ;;
+    aarch64|arm64) arch=arm64 ;;
+    *) printf '%s\n' 'Goose requires an x64 or arm64 release for this build.' >&2; exit 1 ;;
+esac
+
+archive="goose-$version-$os-$arch.tar.gz"
+release="https://github.com/wess/goose/releases/download/v$version"
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+curl -fsSL "$release/$archive" -o "$scratch/$archive"
+curl -fsSL "$release/checksums.txt" -o "$scratch/checksums.txt"
+(
+    cd "$scratch"
+    awk -v file="$archive" '$2 == file { print; found = 1 } END { exit !found }' checksums.txt > selected
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum -c selected
+    else
+        shasum -a 256 -c selected
+    fi
+)
+mkdir -p "$prefix"
+tar -xzf "$scratch/$archive" -C "$prefix"

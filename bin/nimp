@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+
+import { spawnSync } from 'node:child_process'
+import { constants } from 'node:fs'
+import { cp, mkdtemp, rm } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const args = process.argv.slice(2)
+const entry = fileURLToPath(new URL('../src/node/entry.js', import.meta.url))
+const native = fileURLToPath(new URL(
+  `./native/${process.platform}/${process.arch}/nimp`,
+  import.meta.url,
+))
+
+function contains(directory, file) {
+  const path = relative(directory, file)
+  return path !== '..' && !path.startsWith('..' + sep) && !isAbsolute(path)
+}
+
+async function stageEngine() {
+  if (!args.length || ['-v', '-V', '--version', '-h', '--help', 'help', 'engine', 'task'].includes(args[0])) return
+
+  const installed = process.env.NIMP_ENGINE_PACKAGE ?? createRequire(import.meta.url).resolve('npm/package.json')
+  const marker = args.indexOf('--')
+  const options = marker === -1 ? args : args.slice(0, marker)
+  const prefixIndex = options.indexOf('--prefix')
+  const prefixed = options.find((arg) => arg.startsWith('--prefix='))?.slice('--prefix='.length)
+  const prefix = prefixed ?? (prefixIndex >= 0 ? options[prefixIndex + 1] : undefined) ?? process.env.npm_config_prefix
+  const global = options.includes('--global') || options.includes('-g')
+  const targets = [process.cwd(), ...(prefix ? [resolve(prefix)] : [])]
+  if (!global && !targets.some((target) => contains(join(target, 'node_modules'), installed))) return
+
+  // A clean install can replace the tree that contains Nimp's own engine.
+  const scratch = await mkdtemp(join(tmpdir(), 'nimpengine'))
+  try {
+    const staged = join(scratch, 'npm')
+    await cp(resolve(installed, '..'), staged, { recursive: true, mode: constants.COPYFILE_FICLONE })
+    process.env.NIMP_ENGINE_PACKAGE = join(staged, 'package.json')
+    return scratch
+  } catch (error) {
+    await rm(scratch, { recursive: true, force: true })
+    throw error
+  }
+}
+
+let staged
+let signal
+try {
+  staged = await stageEngine()
+  const result = spawnSync(native, [process.execPath, entry, ...args], { stdio: 'inherit' })
+  if (result.error?.code === 'ENOENT') {
+    process.env.NIMP_ENGINE = 'node'
+    if (staged) {
+      const fallback = spawnSync(process.execPath, [entry, ...args], { stdio: 'inherit' })
+      if (fallback.error) throw fallback.error
+      signal = fallback.signal
+      process.exitCode = fallback.status ?? 1
+    } else {
+      await import('../src/node/entry.js')
+    }
+  } else if (result.error) {
+    throw result.error
+  } else {
+    signal = result.signal
+    process.exitCode = result.status ?? 1
+  }
+} catch (error) {
+  console.error(`nimp: ${error.message}`)
+  process.exitCode = 1
+} finally {
+  if (staged) await rm(staged, { recursive: true, force: true })
+}
+if (signal) process.kill(process.pid, signal)

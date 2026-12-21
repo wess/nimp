@@ -1,0 +1,18 @@
+project:
+  name: "nimp"
+  version: "0.1.0"
+  description: "Native libgoose launcher for the Node.js package manager"
+
+build:
+  cc: "${CC:-cc}"
+  cflags: >-
+    -std=c11 -Wall -Wextra
+    -I"${GOOSE_PREFIX:?Run scripts/build}/include"
+    -DNIMP_VERSION=\"${NIMP_VERSION:?Run scripts/build}\"
+  ldflags: >-
+    "${GOOSE_PREFIX:?Run scripts/build}/lib/libgoose.a" ${LDFLAGS:-}
+  sources:
+    - "src/main.c"
+
+tasks:
+  check: "node --test tests/cli.test.js"

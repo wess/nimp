@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+
+cd "$(CDPATH='' cd "$(dirname "$0")/.." && pwd)"
+goose=${GOOSE_BIN:-goose}
+
+has_library() {
+    [ -n "$1" ] && [ -f "$1/include/goose/goose.h" ] && [ -f "$1/lib/libgoose.a" ]
+}
+
+if [ -z "${GOOSE_PREFIX:-}" ]; then
+    for prefix in "$(asdf where goose 2>/dev/null || :)" "$HOME/.local" /usr/local /opt/homebrew; do
+        if has_library "$prefix"; then
+            GOOSE_PREFIX=$prefix
+            break
+        fi
+    done
+fi
+
+if ! has_library "${GOOSE_PREFIX:-}"; then
+    printf '%s\n' 'Install Goose with libgoose.a and headers, or set GOOSE_PREFIX to their installation prefix.' >&2
+    exit 1
+fi
+
+NIMP_VERSION=$(node -p "require('./package.json').version")
+export GOOSE_PREFIX NIMP_VERSION
+"$goose" build --release
+target=$(node -p 'process.platform + "/" + process.arch')
+mkdir -p "bin/native/$target"
+install -m 755 build/release/nimp "bin/native/$target/nimp"

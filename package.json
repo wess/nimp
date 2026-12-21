@@ -1,0 +1,30 @@
+{
+  "name": "nimp",
+  "version": "0.1.0",
+  "description": "An npm-compatible JavaScript package manager built with Goose and Node.js",
+  "type": "module",
+  "bin": {
+    "nimp": "./bin/nimp"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "scripts/",
+    "goose.yaml"
+  ],
+  "engines": {
+    "node": "^20.17.0 || >=22.9.0"
+  },
+  "scripts": {
+    "build": "sh scripts/build",
+    "test": "node --test tests/cli.test.js"
+  },
+  "dependencies": {
+    "npm": "11.19.1"
+  },
+  "bundleDependencies": ["npm"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wess/nimp.git"
+  }
+}
