@@ -1,0 +1,81 @@
+<main id="main">
+  <section class="wrap hero">
+    <div class="intro">
+      <a class="version" href="https://github.com/wess/nimp/releases/tag/v{{version}}">v{{version}}</a>
+      <h1>Nimp</h1>
+      <h2>A package manager for Node.js.</h2>
+      <p>Keep your npm lockfile. Run just the workspaces you need, bring up a Vite app, and put the rest in a Goose task.</p>
+      <div class="actions">
+        <a class="button primary" href="#install">Install Nimp</a>
+        <a class="button" href="docs/start.html">Quickstart</a>
+      </div>
+    </div>
+    <figure class="arcade">
+      <div class="arcadebar">
+        <span>Package depot</span>
+        <span class="lights" aria-hidden="true"></span>
+      </div>
+      <div class="screen">
+        <canvas id="depot" width="384" height="216" role="img" aria-label="A pixel-art courier carrying parcels through a railway depot at dusk."></canvas>
+      </div>
+      <figcaption class="arcadebar">
+        <span id="depotstatus" aria-live="polite">Ready to dispatch</span>
+        <div class="controls" hidden>
+          <button type="button" id="dispatch">Dispatch</button>
+          <button type="button" id="motion" aria-pressed="false">Pause</button>
+        </div>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="routes" aria-label="Ways to use Nimp">
+    <div class="wrap routegrid">
+      <a href="docs/packages.html">
+        <code>nimp install --immutable</code>
+        <h2>Install from your lockfile</h2>
+        <p>Use the npm registry, config, and lockfile your project already has.</p>
+      </a>
+      <a href="docs/workspaces.html">
+        <code>nimp --filter 'app...' test</code>
+        <h2>Run the workspaces you need</h2>
+        <p>Pick packages with globs and test dependencies before the apps that use them.</p>
+      </a>
+      <a href="docs/web.html">
+        <code>nimp dev</code>
+        <h2>Start your Vite app</h2>
+        <p>Run your local Vite dev server, build for production, and preview the result.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap install" id="install">
+    <div>
+      <h2>Install Nimp</h2>
+      <p>Use Node.js 20.17+ in the 20.x line or Node.js 22.9 and newer. The npm package includes the engine and native launchers for supported macOS and Linux systems.</p>
+      <a class="textlink" href="docs/start.html">Install and verify</a>
+    </div>
+    <div class="terminal" data-terminal>
+      <div class="terminalbar">
+        <span>Terminal</span>
+        <button type="button" data-copy hidden>Copy</button>
+      </div>
+      <pre><code>npm install --global nimp@{{version}}
+nimp --version
+nimp engine</code></pre>
+      <span class="sr" data-copy-status aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="wrap explore" aria-label="Explore the manual">
+    <article>
+      <h2>Run files and tests</h2>
+      <p>Run a file with Node.js, rerun it on save, or run tests with Node’s built-in test runner.</p>
+      <a class="textlink" href="docs/node.html">Source files and tests</a>
+    </article>
+    <article>
+      <h2>See where Goose fits</h2>
+      <p>The native launcher uses <code>libgoose.a</code> to dispatch commands and run <code>nimp.yaml</code> tasks.</p>
+      <a class="textlink" href="https://wess.io/goose/docs/library/nimp/">Follow the Nimp tutorial on Goose</a>
+    </article>
+  </section>
+</main>

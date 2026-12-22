@@ -18,9 +18,15 @@ jobs:
           - runner: ubuntu-latest
             node: 22
             platform: linux-amd64
+          - runner: ubuntu-24.04-arm
+            node: 22
+            platform: linux-arm64
           - runner: macos-15
             node: 24
             platform: darwin-arm64
+          - runner: macos-15-intel
+            node: 24
+            platform: darwin-amd64
           - runner: windows-latest
             node: 24
             platform: windows-node
@@ -56,4 +62,51 @@ jobs:
         with:
           name: nimp-${{ matrix.platform }}
           path: dist/*.tgz
+          if-no-files-found: error
+
+  archive:
+    if: github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nimp-*
+          path: build/ci
+      - name: Assemble and verify the release archive
+        shell: bash
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          while read -r platform os arch; do
+            target="bin/native/$os/$arch"
+            mkdir -p "$target"
+            tar -xOf "build/ci/nimp-$platform/nimp-$version.tgz" "package/$target/nimp" > "$target/nimp"
+            chmod 755 "$target/nimp"
+          done <<'TARGETS'
+          linux-amd64 linux x64
+          linux-arm64 linux arm64
+          darwin-amd64 darwin x64
+          darwin-arm64 darwin arm64
+          TARGETS
+          mkdir -p build/dist
+          node bin/nimp pack --ignore-scripts --pack-destination build/dist
+          cd build/dist
+          sha256sum "nimp-$version.tgz" > checksums.txt
+          npm install --global --prefix "$RUNNER_TEMP/nimp" --offline --ignore-scripts "./nimp-$version.tgz"
+          test "$("$RUNNER_TEMP/nimp/bin/nimp" --version)" = "$version"
+          "$RUNNER_TEMP/nimp/bin/nimp" engine | node -e '
+            const { launcher } = JSON.parse(require("node:fs").readFileSync(0, "utf8"))
+            if (launcher !== "libgoose") process.exit(1)
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nimp-release
+          path: build/dist/
           if-no-files-found: error

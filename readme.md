@@ -6,31 +6,32 @@ runs npm's pinned command modules in-process, so package installs, lockfiles,
 registries, and lifecycle scripts use the same implementation as npm. Nimp
 also adds workspace selectors, frozen installs, and an isolated install mode.
 
-[Follow the Nimp tutorial](https://wess.io/goose/docs/library/nimp/) to build a
-Node workspace, use Nimp's Goose tasks, and add a command to the CLI.
+[Project site and manual](https://wess.io/nimp/) · [npm package](https://www.npmjs.com/package/nimp) · [GitHub releases](https://github.com/wess/nimp/releases)
 
-## Run it
+[Follow the Nimp tutorial on Goose](https://wess.io/goose/docs/library/nimp/)
+to build a Node workspace, use Nimp's Goose tasks, and add a command to the CLI.
+
+## Install
 
 Nimp requires Node.js 20.17 or later in the 20.x line, or Node.js 22.9 and newer.
-Download the archive for your platform from a [successful CI run](https://github.com/wess/nimp/actions/workflows/ci.yml)
-and extract it. The archive includes its Node dependencies. You can start it
-with Node alone.
 
 ```sh
-tar -xzf nimp-0.1.0.tgz
-node package/bin/nimp --help
-```
-
-To put `nimp` on your PATH, the extracted CLI can install its own archive
-using Node's normal global-bin layout.
-
-```sh
-node package/bin/nimp install --global --offline ./nimp-0.1.0.tgz
+npm install --global nimp@0.1.0
+nimp --version
 nimp engine
 ```
 
-On macOS and Linux, the matching archive includes a native Goose launcher.
-The Windows archive uses the same package engine directly from Node.js.
+For an offline installation, download the standalone archive from the
+[release](https://github.com/wess/nimp/releases/tag/v0.1.0).
+
+```sh
+npm install --global --offline --ignore-scripts ./nimp-0.1.0.tgz
+```
+
+The release archive contains native Goose launchers for x64 and arm64 on
+GNU/Linux and macOS. Windows uses the same package engine directly from Node.js.
+See the [installation guide](https://wess.io/nimp/docs/start.html) for checksums
+and running straight from the archive.
 
 ## Use it in a project
 
@@ -79,6 +80,47 @@ nimp --filter 'app...' run build
 nimp --filter '...core' --filter '!docs' run test
 nimp --filter './packages/web' add zod
 ```
+
+## Develop and build with Vite
+
+Scaffold a project with the official Vite templates, then install with Nimp.
+
+```sh
+nimp create vite@latest my-app -- --template vanilla-ts --no-interactive
+cd my-app
+nimp install
+nimp dev
+```
+
+`nimp dev` starts Vite's development server with hot module replacement. Run
+the production build and preview it with:
+
+```sh
+nimp build
+nimp preview --port 4173
+```
+
+These commands run the Vite installed in your project and forward its options.
+Your Vite config, plugins, and Node version requirements apply. Run them from
+the app's directory in a workspace. Use `nimp run build` to run your own build
+script, including any type-checking steps it defines. For an existing project,
+install Vite with `nimp add -D vite`. See the [Vite CLI reference](https://vite.dev/guide/cli).
+
+## Run source files and tests
+
+Run a file with Node.js directly, or restart it when its sources change.
+Arguments after the filename go to the program.
+
+```sh
+nimp run --file ./scripts/report.mjs --json
+nimp run --file --watch ./server.mjs
+nimp test --node
+nimp test --node --watch tests/report.test.mjs
+```
+
+`nimp test --node` uses the built-in Node test runner. Direct file execution
+uses the [TypeScript support in your version of Node](https://nodejs.org/api/typescript.html).
+Use `nimp run <script>` and `nimp test` for `package.json` scripts.
 
 ## Goose tasks alongside package scripts
 

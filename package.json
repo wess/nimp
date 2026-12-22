@@ -2,15 +2,17 @@
   "name": "nimp",
   "version": "0.1.0",
   "description": "An npm-compatible JavaScript package manager built with Goose and Node.js",
+  "homepage": "https://wess.io/nimp/",
   "type": "module",
   "bin": {
-    "nimp": "./bin/nimp"
+    "nimp": "bin/nimp"
   },
   "files": [
     "bin/",
     "src/",
     "scripts/",
-    "goose.yaml"
+    "goose.yaml",
+    "notices.txt"
   ],
   "engines": {
     "node": "^20.17.0 || >=22.9.0"
@@ -25,6 +27,11 @@
   "bundleDependencies": ["npm"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/wess/nimp.git"
+    "url": "git+https://github.com/wess/nimp.git"
+  },
+  "bugs": "https://github.com/wess/nimp/issues",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }
