@@ -7,6 +7,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { runProjectTool } from '../src/node/tools.js'
 
 const args = process.argv.slice(2)
 const entry = fileURLToPath(new URL('../src/node/entry.js', import.meta.url))
@@ -49,22 +50,24 @@ async function stageEngine() {
 let staged
 let signal
 try {
-  staged = await stageEngine()
-  const options = { stdio: 'inherit' }
-  let result = spawnSync(native, [process.execPath, entry, ...args], options)
-  if (result.error?.code === 'ENOENT') {
-    process.env.NIMP_ENGINE = 'node'
-    if (staged) {
-      result = spawnSync(process.execPath, [entry, ...args], options)
-    } else {
-      await import('../src/node/entry.js')
-      result = null
+  if (!(await runProjectTool(args))) {
+    staged = await stageEngine()
+    const options = { stdio: 'inherit' }
+    let result = spawnSync(native, [process.execPath, entry, ...args], options)
+    if (result.error?.code === 'ENOENT') {
+      process.env.NIMP_ENGINE = 'node'
+      if (staged) {
+        result = spawnSync(process.execPath, [entry, ...args], options)
+      } else {
+        await import('../src/node/entry.js')
+        result = null
+      }
     }
-  }
-  if (result) {
-    if (result.error) throw result.error
-    signal = result.signal
-    process.exitCode = result.status ?? 1
+    if (result) {
+      if (result.error) throw result.error
+      signal = result.signal
+      process.exitCode = result.status ?? 1
+    }
   }
 } catch (error) {
   console.error(`nimp: ${error.message}`)

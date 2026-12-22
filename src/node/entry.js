@@ -12,6 +12,11 @@ const help = `nimp ${version} — Node.js package management through Goose
   nimp install --immutable         Frozen installation for CI
   nimp install --isolated          Linked dependency layout with a local store
   nimp run <script> [-- <args>]      Run a package.json script
+  nimp run --file [--watch] <file>   Run a source file with Node.js
+  nimp test --node [--watch]        Run the built-in Node.js test runner
+  nimp dev [options]               Start the project's Vite development server
+  nimp build [options]             Build the project with Vite
+  nimp preview [options]           Preview the Vite production build
   nimp -r run <script>              Run across workspaces in dependency order
   nimp --filter <selector> run <script>
   nimp why <package>               Explain why a package is installed

@@ -31,6 +31,34 @@ test('native launcher, full engine command list, and Goose YAML tasks', async (t
   assert.match(await run(root, env, 'help', 'install'), /install/)
 })
 
+test('project tools run local Vite and Node without changing package scripts', async (t) => {
+  const { root, env } = await sandbox(t)
+  await manifest(root, { name: 'tools', scripts: { test: 'node report.mjs package-script' } })
+  await writeFile(join(root, 'report.mjs'), 'console.log(JSON.stringify(process.argv.slice(2)))\n')
+  await writeFile(join(root, 'fixture.test.mjs'), 'import { test } from "node:test"\ntest("direct Node test", () => {})\n')
+
+  const args = ['--filter', 'with spaces', '--watch']
+  assert.deepEqual(JSON.parse(await run(root, env, 'run', '--file', 'report.mjs', ...args)), args)
+  assert.match(await run(root, env, 'test', '--node', 'fixture.test.mjs'), /direct Node test/)
+  assert.match(await run(root, env, 'test'), /\["package-script"\]/)
+
+  await writeFile(join(root, 'fail.mjs'), 'process.exitCode = 23\n')
+  assert.equal((await invoke(root, env, 'run', '--file', 'fail.mjs')).status, 23)
+
+  const missing = await invoke(root, env, 'dev')
+  assert.equal(missing.status, 1)
+  assert.match(missing.stderr, /nimp add -D vite/)
+
+  const vite = join(root, 'node_modules', 'vite')
+  await manifest(vite, {
+    name: 'vite', exports: { './package.json': './package.json' }, bin: { vite: './cli.mjs' },
+  })
+  await writeFile(join(vite, 'cli.mjs'), 'console.log(JSON.stringify(process.argv.slice(2)))\n')
+  for (const argv of [['dev', '--port', '3000'], ['build', '--mode', 'fixture'], ['preview', '--host', 'localhost']]) {
+    assert.deepEqual(JSON.parse(await run(root, env, ...argv)), argv)
+  }
+})
+
 test('scoped registry, dependency graph, lockfile, frozen installs, and offline cache', async (t) => {
   const { root, env } = await sandbox(t)
   const fake = await registry(t, root)
