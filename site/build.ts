@@ -4,7 +4,7 @@ import { join } from "node:path";
 const source = import.meta.dir;
 const root = join(source, "..");
 const output = join(root, "build/site");
-const { version } = await Bun.file(join(root, "package.json")).json();
+const { name, version } = await Bun.file(join(root, "package.json")).json();
 const pages = [
   ["index", "Manual"],
   ["start", "Install and get started"],
@@ -68,7 +68,8 @@ const landing = await Bun.file(join(source, "index.html")).text();
 await Promise.all([
   cp(join(source, "assets"), join(output, "assets"), { recursive: true }),
   ...["styles.css", "app.js", "scene.js"].map((file) => cp(join(source, file), join(output, file))),
-  Bun.write(join(output, "index.html"), frame("Nimp · A package manager for Node.js", landing.replaceAll("{{version}}", version), "", true)),
+  Bun.write(join(output, "index.html"), frame("Nimp · A package manager for Node.js",
+    landing.replaceAll("{{version}}", version).replaceAll("{{name}}", escapeHtml(name)), "", true)),
   ...pages.map(async ([slug, label]) => {
     const file = `${slug}.md`;
     const markdown = await Bun.file(join(root, "docs", file)).text();

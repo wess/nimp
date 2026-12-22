@@ -84,10 +84,11 @@ jobs:
         shell: bash
         run: |
           version=$(node -p 'require("./package.json").version')
+          filename="wesscope-nimp-$version.tgz"
           while read -r platform os arch; do
             target="bin/native/$os/$arch"
             mkdir -p "$target"
-            tar -xOf "build/ci/nimp-$platform/nimp-$version.tgz" "package/$target/nimp" > "$target/nimp"
+            tar -xOf "build/ci/nimp-$platform/$filename" "package/$target/nimp" > "$target/nimp"
             chmod 755 "$target/nimp"
           done <<'TARGETS'
           linux-amd64 linux x64
@@ -98,6 +99,7 @@ jobs:
           mkdir -p build/dist
           node bin/nimp pack --ignore-scripts --pack-destination build/dist
           cd build/dist
+          mv "$filename" "nimp-$version.tgz"
           sha256sum "nimp-$version.tgz" > checksums.txt
           npm install --global --prefix "$RUNNER_TEMP/nimp" --offline --ignore-scripts "./nimp-$version.tgz"
           test "$("$RUNNER_TEMP/nimp/bin/nimp" --version)" = "$version"

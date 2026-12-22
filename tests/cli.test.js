@@ -191,6 +191,7 @@ test('the distribution installs offline and runs through its package bin', async
   const { root, env } = await sandbox(t)
   env.npm_config_registry = 'http://127.0.0.1:9/'
   const source = fileURLToPath(new URL('../', import.meta.url))
+  const { name } = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'))
   const [pack] = JSON.parse(await run(root, env, 'pack', source, '--json', '--pack-destination', root, '--ignore-scripts'))
   assert.ok(pack.bundled.includes('npm'))
   assert.ok(pack.files.some((file) => file.path === 'node_modules/npm/package.json'))
@@ -198,7 +199,7 @@ test('the distribution installs offline and runs through its package bin', async
   const prefix = join(root, 'prefix')
   await run(root, env, 'install', '--global', '--prefix', prefix, '--offline', '--ignore-scripts', join(root, pack.filename))
   const modules = process.platform === 'win32' ? join(prefix, 'node_modules') : join(prefix, 'lib', 'node_modules')
-  const executable = join(modules, 'nimp', 'bin', 'nimp')
+  const executable = join(modules, name, 'bin', 'nimp')
   const { stdout } = await promisify(execFile)(process.execPath, [executable, 'engine'], { cwd: root, env })
   const info = JSON.parse(stdout)
   assert.equal(info.nimp, version)

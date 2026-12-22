@@ -10,7 +10,7 @@ directly on Windows. Use a native build to run Goose YAML tasks.
 ## Install from npm
 
 ```sh
-npm install --global nimp@0.1.0
+npm install --global @wesscope/nimp@0.1.0
 nimp --version
 nimp engine
 ```

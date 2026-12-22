@@ -1,5 +1,5 @@
 {
-  "name": "nimp",
+  "name": "@wesscope/nimp",
   "version": "0.1.0",
   "description": "An npm-compatible JavaScript package manager built with Goose and Node.js",
   "homepage": "https://wess.io/nimp/",
